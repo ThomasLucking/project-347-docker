@@ -1,8 +1,10 @@
 import type { BaseTodo, Todo } from './components/todoInterface';
+import { debugLog } from './debug';
 
 const API_URL = 'https://api.todos.in.jt-lab.ch/todos';
 
 export const getTodos = async (): Promise<Todo[]> => {
+  debugLog('GET', API_URL);
   const response = await fetch(API_URL);
   if (!response.ok) {
     throw new Error(`Failed to fetch todos: ${response.status}`);
@@ -22,6 +24,7 @@ export const createTodo = async (newTodoData: {
     content: newTodoData.content,
   };
 
+  debugLog('POST', API_URL);
   const response = await fetch(API_URL, {
     method: 'POST',
     headers: {
@@ -44,6 +47,7 @@ export const createTodo = async (newTodoData: {
 };
 
 export const deleteTodo = async (id: number): Promise<void> => {
+  debugLog('DELETE', `${API_URL}?id=eq.${id}`);
   const response = await fetch(`${API_URL}?id=eq.${id}`, {
     method: 'DELETE',
     headers: {
@@ -60,6 +64,7 @@ export const updateTodo = async (
   id: number,
   updates: Partial<BaseTodo>,
 ): Promise<Todo> => {
+  debugLog('PATCH', `${API_URL}?id=eq.${id}`);
   const response = await fetch(`${API_URL}?id=eq.${id}`, {
     method: 'PATCH',
     headers: {
@@ -82,6 +87,7 @@ export const updateTodo = async (
 };
 
 export async function deleteAllTodos(): Promise<void> {
+  debugLog('DELETE', API_URL);
   const response = await fetch(API_URL, {
     method: 'DELETE',
     headers: {

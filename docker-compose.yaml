@@ -1,0 +1,22 @@
+# docker compose up dev   -> http://localhost:3000/react-todo-igortrajic/
+# docker compose up prod  -> http://localhost:8080/react-todo-igortrajic/
+services:
+  dev:
+    image: dockerhubuser/todo-list-react:dev
+    build: .
+    command: pnpm exec rsbuild dev --host 0.0.0.0 --port 3000
+    environment:
+      PUBLIC_DEBUG: "true"   # bandeau DEV + logs [DEBUG]
+      WATCH_POLL: "true"     # hot reload fiable via bind mount sous Windows
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public
+
+  prod:
+    image: dockerhubuser/todo-list-react:prod
+    build: .
+    platform: linux/amd64    # cible PC Windows 11 Intel
+    ports:
+      - "8080:3000"

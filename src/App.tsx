@@ -6,6 +6,7 @@ import TodoManagement from './components/TodoManagement';
 import TodoCreationForm from './components/TodoCreationForm';
 import { ErrorPopUp } from './components/ErrorMessage';
 import { useAppStore } from './useStore';
+import { DEBUG } from './debug';
 
 export default function App() {
   const errorMessage = useAppStore((state) => state.errorMessage);
@@ -14,6 +15,9 @@ export default function App() {
   return (
     <ErrorBoundary fallback={<p>⚠️Something went wrong</p>}>
       <Suspense fallback={<div>Loading...</div>}>
+        {DEBUG && (
+          <div className="env-banner">DEV MODE — debug ON</div>
+        )}
         <div className="site-body">
           <h1>Web Todo</h1>
           {errorMessage && (

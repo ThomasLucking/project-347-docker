@@ -1,1 +1,27 @@
+# Dépendances : réinstallées dans l'image
 node_modules
+
+# Résultat de build : régénéré dans l'image prod
+dist
+
+# Git / CI / éditeur
+.git
+.gitignore
+.github
+.vscode
+.idea
+
+# Fichiers Docker eux-mêmes (inutiles dans l'image)
+Dockerfile*
+docker-compose.yaml
+.dockerignore
+
+# Documentation
+docs
+*.md
+
+# Divers
+.DS_Store
+*.log*
+.env*
+.rspack-profile-*
