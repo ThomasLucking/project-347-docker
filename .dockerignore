@@ -13,7 +13,8 @@ dist
 
 # Fichiers Docker eux-mêmes (inutiles dans l'image)
 Dockerfile*
-docker-compose.yaml
+compose*.yaml
+db
 .dockerignore
 
 # Documentation

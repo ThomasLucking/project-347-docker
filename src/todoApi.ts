@@ -1,7 +1,8 @@
 import type { BaseTodo, Todo } from './components/todoInterface';
 import { debugLog } from './debug';
 
-const API_URL = 'https://api.todos.in.jt-lab.ch/todos';
+const API_URL =
+  import.meta.env.PUBLIC_API_URL || 'http://localhost:3001/todos';
 
 export const getTodos = async (): Promise<Todo[]> => {
   debugLog('GET', API_URL);

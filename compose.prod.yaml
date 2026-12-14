@@ -1,0 +1,41 @@
+# docker compose -f compose.prod.yaml up
+# App : http://localhost:8080/react-todo-igortrajic/   API : http://localhost:8081/todos
+name: todo-prod
+
+services:
+  app:
+    image: thomas964/todo-list-react:prod # image publiée sur Docker Hub
+    platform: linux/amd64
+    ports:
+      - '8080:3000'
+    depends_on:
+      - api
+
+  api:
+    image: postgrest/postgrest:v16.8
+    environment:
+      PGRST_DB_URI: postgres://todo:todo@db:5432/todo
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: web_anon
+    ports:
+      - '8081:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: todo
+      POSTGRES_PASSWORD: todo
+      POSTGRES_DB: todo
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', 'localhost', '-U', 'todo', '-d', 'todo']
+      interval: 2s
+      retries: 30
+
+volumes:
+  data:

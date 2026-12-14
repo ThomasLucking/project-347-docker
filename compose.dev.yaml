@@ -1,0 +1,53 @@
+# docker compose -f compose.dev.yaml up --build
+# App : http://localhost:3000/react-todo-igortrajic/   API : http://localhost:3001/todos
+name: todo-dev
+
+services:
+  app:
+    image: thomas964/todo-list-react:dev
+    build:
+      context: .
+      args:
+        RSBUILD_COMMAND: dev
+        PUBLIC_DEBUG: "true"   # bandeau DEV + logs [DEBUG]
+        PUBLIC_API_URL: http://localhost:3001/todos
+    platform: linux/amd64      # cible : PC Windows 11 Intel
+    environment:
+      WATCH_POLL: "true"       # hot reload fiable via bind mount sous Windows
+    ports:
+      - "${DEV_PORT:-3000}:3000"
+    volumes:                   # code modifiable depuis le PC
+      - ./src:/app/src
+      - ./public:/app/public
+    depends_on:
+      - api
+
+  api:
+    image: postgrest/postgrest:v16.8   # API REST générée à partir de la base
+    environment:
+      PGRST_DB_URI: postgres://todo:todo@db:5432/todo
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: web_anon
+    ports:
+      - "3001:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine 
+    environment:
+      POSTGRES_USER: todo
+      POSTGRES_PASSWORD: todo
+      POSTGRES_DB: todo
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/2-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "todo", "-d", "todo"]
+      interval: 2s
+      retries: 30
+
+volumes:
+  data:

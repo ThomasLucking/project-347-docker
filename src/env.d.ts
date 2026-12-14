@@ -12,4 +12,5 @@ declare module '*.svg?react' {
 
 interface ImportMetaEnv {
   readonly PUBLIC_DEBUG?: string;
+  readonly PUBLIC_API_URL?: string;
 }
